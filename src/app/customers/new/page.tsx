@@ -36,9 +36,10 @@ export default function NewCustomerPage() {
     }
   }, [formData.service_date, formData.expiry_duration]);
 
-  const fetchCertNo = async () => {
+  const fetchCertNo = async (dateOverride?: string) => {
+    const dateToUse = dateOverride || formData.service_date;
     try {
-      const res = await fetch(`/api/next-certificate?service_date=${formData.service_date}`);
+      const res = await fetch(`/api/next-certificate?service_date=${dateToUse}`);
       if (res.ok) { const d = await res.json(); setFormData(prev => ({ ...prev, certificate_no: d.certificate_no })); }
     } catch (e) { console.error(e); }
   };
