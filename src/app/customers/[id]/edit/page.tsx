@@ -23,6 +23,7 @@ export default function EditCustomerPage() {
   const [gstFeedback, setGstFeedback] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
 
   useEffect(() => { if (status === 'unauthenticated') router.push('/login'); }, [status, router]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (session) fetchCustomer(); }, [id, session]);
 
   const fetchCustomer = async () => {
@@ -39,7 +40,7 @@ export default function EditCustomerPage() {
         if (matchGst) setGstin(matchGst[1].toUpperCase());
 
         setFormData({ customer_name: d.customer.customer_name, mobile: d.customer.mobile, address: cleanAddr, certificate_no: d.customer.certificate_no, service_date: d.customer.service_date, expiry_duration: 12, expiry_date: d.customer.expiry_date, total_qty: d.customer.total_qty });
-        setExtinguishers(d.extinguishers.map((ext: ExtinguisherDetail) => ({ id: String(ext.id), ext_type: ext.ext_type, ext_capacity: ext.ext_capacity, ext_qty: ext.ext_qty, service_action_type: ext.service_action_type, ext_refilling_price: ext.ext_refilling_price, ext_new_price: ext.ext_new_price })));
+        setExtinguishers(d.extinguishers.map((ext: ExtinguisherDetail) => ({ id: String(ext.id), ext_type: ext.ext_type, ext_capacity: ext.ext_capacity, ext_qty: ext.ext_qty, service_action_type: ext.service_action_type, ext_refilling_price: ext.ext_refilling_price, ext_new_price: ext.ext_new_price, detail: ext.detail || '' })));
       }
     } catch (e) { console.error(e); } finally { setFetching(false); }
   };
@@ -233,7 +234,7 @@ export default function EditCustomerPage() {
             <div className="form-group full-width">
               <h3>Extinguisher Details <span className="required">*</span></h3>
               <table id="extinguisherTable">
-                <thead><tr><th>Type</th><th>Capacity</th><th>Qty</th><th>Service Type</th><th>Amount</th><th>Action</th></tr></thead>
+                <thead><tr><th>Type</th><th>Capacity</th><th>Qty</th><th>Service Type</th><th>Amount</th><th>Detail</th><th>Action</th></tr></thead>
                 <tbody>
                   {extinguishers.map((row, i) => {
                     const caps = CAPACITY_OPTIONS.find(o => o.type === row.ext_type)?.capacities || [];
@@ -244,13 +245,14 @@ export default function EditCustomerPage() {
                         <td><input type="number" value={row.ext_qty} min={1} onChange={e => updateExt(i, 'ext_qty', parseInt(e.target.value) || 1)} required /></td>
                         <td><select value={row.service_action_type} onChange={e => updateExt(i, 'service_action_type', e.target.value)}><option value="refilling">Refilling Only</option><option value="new">New Bottle/Sale</option></select></td>
                         <td>{row.service_action_type === 'refilling' ? <input type="number" placeholder="Refill Rate" value={row.ext_refilling_price || ''} min={0} step={0.01} onChange={e => updateExt(i, 'ext_refilling_price', parseFloat(e.target.value) || 0)} /> : <input type="number" placeholder="New Rate" value={row.ext_new_price || ''} min={0} step={0.01} onChange={e => updateExt(i, 'ext_new_price', parseFloat(e.target.value) || 0)} />}</td>
+                        <td><input type="text" placeholder="Detail / Remarks" value={row.detail || ''} onChange={e => updateExt(i, 'detail', e.target.value)} /></td>
                         <td style={{ textAlign: 'center' }}><button type="button" className="remove-btn" onClick={() => removeExt(i)} disabled={extinguishers.length <= 1}>✕</button></td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
-              <button type="button" className="add-btn" onClick={() => setExtinguishers([...extinguishers, { id: generateId(), ext_type: '', ext_capacity: '', ext_qty: 1, service_action_type: 'refilling', ext_refilling_price: 0, ext_new_price: 0 }])}>+ Add Extinguisher</button>
+              <button type="button" className="add-btn" onClick={() => setExtinguishers([...extinguishers, { id: generateId(), ext_type: '', ext_capacity: '', ext_qty: 1, service_action_type: 'refilling', ext_refilling_price: 0, ext_new_price: 0, detail: '' }])}>+ Add Extinguisher</button>
             </div>
             <div className="form-group"><label>Total Qty. <span className="required">*</span></label><input type="text" value={formData.total_qty} readOnly required /></div>
           </div>

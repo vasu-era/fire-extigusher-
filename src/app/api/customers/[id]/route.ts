@@ -74,6 +74,7 @@ export async function PUT(
       ext_refilling_price: ext.ext_refilling_price,
       ext_new_price: ext.ext_new_price,
       service_action_type: ext.service_action_type,
+      detail: ext.detail || null,
     }));
 
     const { error: extError } = await supabaseAdmin

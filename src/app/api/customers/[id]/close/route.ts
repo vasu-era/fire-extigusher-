@@ -20,7 +20,7 @@ export async function POST(
     .from('customer_history')
     .insert({
       customer_id: parseInt(id),
-      action_type: 'update',
+      action_type: 'delete',
       new_values: { status: 'closed', is_active: false },
     });
 

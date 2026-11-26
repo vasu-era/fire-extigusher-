@@ -81,15 +81,19 @@ export function CertificateTemplate({ customer, extinguishers, qrCodeUrl }: Cert
         <table className="cert-details">
           <thead>
             <tr>
-              <th style={{ width: '50%', textAlign: 'left', paddingLeft: '16px' }}>Type</th>
-              <th style={{ width: '25%', textAlign: 'center' }}>Capacity</th>
-              <th style={{ width: '25%', textAlign: 'center' }}>Qty</th>
+              <th style={{ width: '40%', textAlign: 'left', paddingLeft: '16px' }}>Type</th>
+              <th style={{ width: '20%', textAlign: 'center' }}>Detail</th>
+              <th style={{ width: '20%', textAlign: 'center' }}>Capacity</th>
+              <th style={{ width: '20%', textAlign: 'center' }}>Qty</th>
             </tr>
           </thead>
           <tbody>
             {extinguishers.map((ext) => (
               <tr key={ext.id}>
                 <td style={{ textAlign: 'left', paddingLeft: '16px' }}>{ext.ext_type}</td>
+                <td style={{ textAlign: 'center', fontSize: '12px', color: '#64748b' }}>
+                  {ext.detail ? ext.detail : '-'}
+                </td>
                 <td style={{ textAlign: 'center' }}>{ext.ext_capacity}</td>
                 <td style={{ textAlign: 'center' }}>{ext.ext_qty} Nos</td>
               </tr>

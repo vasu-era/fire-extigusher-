@@ -83,6 +83,14 @@ export function ExtinguisherRow({ row, index, onChange, onRemove, canRemove }: E
           />
         )}
       </td>
+      <td>
+        <Input
+          type="text"
+          placeholder="Detail / Remarks"
+          value={row.detail || ''}
+          onChange={(e) => onChange(index, 'detail', e.target.value)}
+        />
+      </td>
       <td className="text-center">
         <button
           type="button"
@@ -110,5 +118,6 @@ export function createEmptyRow(): ExtinguisherFormRow {
     service_action_type: 'refilling',
     ext_refilling_price: 0,
     ext_new_price: 0,
+    detail: '',
   };
 }

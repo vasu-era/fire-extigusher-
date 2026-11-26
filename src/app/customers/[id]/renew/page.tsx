@@ -20,6 +20,7 @@ export default function RenewCustomerPage() {
   const [extinguishers, setExtinguishers] = useState<ExtinguisherFormRow[]>([]);
 
   useEffect(() => { if (status === 'unauthenticated') router.push('/login'); }, [status, router]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (session) fetchOld(); }, [id, session]);
 
   const fetchOld = async () => {
@@ -30,7 +31,7 @@ export default function RenewCustomerPage() {
         setOldCertNo(d.oldCustomer.certificate_no);
         const todayStr = new Date().toISOString().split('T')[0];
         setFormData({ customer_name: d.oldCustomer.customer_name, mobile: d.oldCustomer.mobile, address: d.oldCustomer.address || '', certificate_no: d.newCertificateNo, service_date: todayStr, expiry_duration: 12, expiry_date: calculateExpiryDate(todayStr, 12), total_qty: d.oldCustomer.total_qty });
-        setExtinguishers(d.oldExtinguishers.map((ext: ExtinguisherDetail) => ({ id: String(ext.id), ext_type: ext.ext_type, ext_capacity: ext.ext_capacity, ext_qty: ext.ext_qty, service_action_type: ext.service_action_type, ext_refilling_price: ext.ext_refilling_price, ext_new_price: ext.ext_new_price })));
+        setExtinguishers(d.oldExtinguishers.map((ext: ExtinguisherDetail) => ({ id: String(ext.id), ext_type: ext.ext_type, ext_capacity: ext.ext_capacity, ext_qty: ext.ext_qty, service_action_type: ext.service_action_type, ext_refilling_price: ext.ext_refilling_price, ext_new_price: ext.ext_new_price, detail: ext.detail || '' })));
       }
     } catch (e) { console.error(e); } finally { setFetching(false); }
   };
@@ -57,12 +58,11 @@ export default function RenewCustomerPage() {
         ? `${expParts[2]}-${expParts[1]}-${expParts[0]}`
         : formData.expiry_date;
       const res = await fetch(`/api/customers/${id}/renew`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...formData, expiry_date: expFormatted, extinguishers, old_certificate_no: oldCertNo }) });
+      const resData = await res.json().catch(() => ({}));
       if (res.ok) {
-        const d = await res.json();
-        router.push(`/customers/${d.customer.id}/certificate`);
+        router.push(`/customers/${resData.customer?.id}/certificate`);
       } else {
-        const errData = await res.json().catch(() => ({}));
-        alert(`Error: ${errData.error || res.statusText || 'Failed to renew customer'}`);
+        alert(`Error: ${resData.error || res.statusText || 'Failed to renew customer'}`);
       }
     } catch (err) { console.error(err); } finally { setLoading(false); }
   };
@@ -118,7 +118,7 @@ export default function RenewCustomerPage() {
             <div className="form-group full-width">
               <h3>Extinguisher Details (Carried Forward) <span className="required">*</span></h3>
               <table id="extinguisherTable">
-                <thead><tr><th>Type</th><th>Capacity</th><th>Qty</th><th>Service Type</th><th>Amount</th><th>Action</th></tr></thead>
+                <thead><tr><th>Type</th><th>Capacity</th><th>Qty</th><th>Service Type</th><th>Amount</th><th>Detail</th><th>Action</th></tr></thead>
                 <tbody>
                   {extinguishers.map((row, i) => {
                     const caps = CAPACITY_OPTIONS.find(o => o.type === row.ext_type)?.capacities || [];
@@ -129,13 +129,14 @@ export default function RenewCustomerPage() {
                         <td><input type="number" value={row.ext_qty} min={1} onChange={e => updateExt(i, 'ext_qty', parseInt(e.target.value) || 1)} required /></td>
                         <td><select value={row.service_action_type} onChange={e => updateExt(i, 'service_action_type', e.target.value)}><option value="refilling">Refilling Only</option><option value="new">New Bottle/Sale</option></select></td>
                         <td>{row.service_action_type === 'refilling' ? <input type="number" placeholder="Refill Rate" value={row.ext_refilling_price || ''} min={0} step={0.01} onChange={e => updateExt(i, 'ext_refilling_price', parseFloat(e.target.value) || 0)} /> : <input type="number" placeholder="New Rate" value={row.ext_new_price || ''} min={0} step={0.01} onChange={e => updateExt(i, 'ext_new_price', parseFloat(e.target.value) || 0)} />}</td>
+                        <td><input type="text" placeholder="Detail / Remarks" value={row.detail || ''} onChange={e => updateExt(i, 'detail', e.target.value)} /></td>
                         <td style={{ textAlign: 'center' }}><button type="button" className="remove-btn" onClick={() => removeExt(i)} disabled={extinguishers.length <= 1}>✕</button></td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
-              <button type="button" className="add-btn" onClick={() => setExtinguishers([...extinguishers, { id: generateId(), ext_type: '', ext_capacity: '', ext_qty: 1, service_action_type: 'refilling', ext_refilling_price: 0, ext_new_price: 0 }])}>+ Add Extinguisher</button>
+              <button type="button" className="add-btn" onClick={() => setExtinguishers([...extinguishers, { id: generateId(), ext_type: '', ext_capacity: '', ext_qty: 1, service_action_type: 'refilling', ext_refilling_price: 0, ext_new_price: 0, detail: '' }])}>+ Add Extinguisher</button>
             </div>
             <div className="form-group"><label>Total Qty. <span className="required">*</span></label><input type="text" value={formData.total_qty} readOnly required /></div>
           </div>

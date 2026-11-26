@@ -8,7 +8,7 @@ import { ExtinguisherFormRow, CAPACITY_OPTIONS } from '@/types';
 import { useFormKeyboard } from '@/hooks/useFormKeyboard';
 
 function createEmptyRow(): ExtinguisherFormRow {
-  return { id: generateId(), ext_type: '', ext_capacity: '', ext_qty: 1, service_action_type: 'refilling', ext_refilling_price: 0, ext_new_price: 0 };
+  return { id: generateId(), ext_type: '', ext_capacity: '', ext_qty: 1, service_action_type: 'refilling', ext_refilling_price: 0, ext_new_price: 0, detail: '' };
 }
 
 export default function NewCustomerPage() {
@@ -27,8 +27,8 @@ export default function NewCustomerPage() {
   }, [status, router]);
 
   useEffect(() => {
-    if (formData.service_date) fetchCertNo();
-  }, [formData.service_date]);
+    if (formData.service_date) fetchCertNo(formData.service_date);
+  }, [formData.service_date]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (formData.service_date && formData.expiry_duration) {
@@ -234,7 +234,7 @@ export default function NewCustomerPage() {
               <h3>Extinguisher Details <span className="required">*</span></h3>
               <table id="extinguisherTable">
                 <thead>
-                  <tr><th>Type</th><th>Capacity</th><th>Qty</th><th>Service Type</th><th>Amount</th><th>Action</th></tr>
+                  <tr><th>Type</th><th>Capacity</th><th>Qty</th><th>Service Type</th><th>Amount</th><th>Detail</th><th>Action</th></tr>
                 </thead>
                 <tbody>
                   {extinguishers.map((row, i) => {
@@ -266,6 +266,9 @@ export default function NewCustomerPage() {
                           ) : (
                             <input type="number" className="new-input" placeholder="New Bottle Rate" value={row.ext_new_price || ''} min={0} step={0.01} onChange={e => updateExt(i, 'ext_new_price', parseFloat(e.target.value) || 0)} />
                           )}
+                        </td>
+                        <td>
+                          <input type="text" placeholder="Detail / Remarks" value={row.detail || ''} onChange={e => updateExt(i, 'detail', e.target.value)} />
                         </td>
                         <td style={{ textAlign: 'center' }}>
                           <button type="button" className="remove-btn" onClick={() => removeExt(i)} disabled={extinguishers.length <= 1} style={extinguishers.length <= 1 ? { backgroundColor: '#ccc', cursor: 'not-allowed' } : {}}>Delete</button>

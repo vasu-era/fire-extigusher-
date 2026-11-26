@@ -42,6 +42,7 @@ CREATE TABLE extinguisher_details (
   ext_refilling_price DECIMAL(10,2) DEFAULT 0.00,
   ext_new_price DECIMAL(10,2) DEFAULT 0.00,
   service_action_type VARCHAR(20) DEFAULT 'refilling',
+  detail TEXT,  -- Custom details/notes for this extinguisher
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

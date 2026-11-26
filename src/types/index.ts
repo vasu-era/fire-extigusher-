@@ -31,6 +31,7 @@ export interface ExtinguisherDetail {
   ext_refilling_price: number;
   ext_new_price: number;
   service_action_type: 'refilling' | 'new';
+  detail?: string | null;
   created_at: string;
 }
 
@@ -103,6 +104,7 @@ export interface ExtinguisherFormRow {
   service_action_type: ServiceActionType;
   ext_refilling_price: number;
   ext_new_price: number;
+  detail?: string;
 }
 
 export interface CustomerFormData {
