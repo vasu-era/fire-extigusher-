@@ -195,7 +195,7 @@ export default function NewCustomerPage() {
                 />
                 <button
                   type="button"
-                  onClick={fetchCertNo}
+                  onClick={() => fetchCertNo()}
                   title="Auto Generate Next Certificate Number"
                   style={{
                     padding: '8px 12px',
